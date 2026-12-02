@@ -46,7 +46,7 @@ Pin the action itself to a full commit SHA if your policy requires it.
 | `upload-sarif` | `true` | Upload SARIF to code scanning. Degrades gracefully without `security-events: write`. |
 | `upload-json` | `true` | Upload the JSON report as an artifact. |
 | `artifact-name` | `sis-report` | Artifact name. Names must be unique within a workflow run: set one per call or matrix leg. |
-| `sarif-category` | `sis-scan` | Code-scanning category (SARIF `automationDetails`). |
+| `sarif-category` | `sis-scan` | Code-scanning category. Each SARIF run's `automationDetails.id` is set to `<category>/`, so calls with different categories produce separate code-scanning analyses instead of replacing one another. A batch scan with several SARIF runs gets `<category>/<n>/` per run. |
 | `checksum-policy` | `enforce` | `enforce` aborts with exit 4 on a checksum or attestation failure; `warn` continues. |
 | `verify-attestation` | `false` | Verify Sigstore build provenance of the archive. |
 | `attestation-mode` | `repo` | `repo`: verify against the mirror repo's public attestation store. `bundle`: verify offline against a `.sigstore.json` bundle on the release. |

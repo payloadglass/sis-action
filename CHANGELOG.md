@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.1
+
+- Fix: `sarif-category` now takes effect. sis writes a fixed `automationDetails.id` that GitHub preferred over the input, so every upload landed in category `sis` and replaced the previous one. The action now sets each SARIF run's `automationDetails.id` to `<category>/` before the upload. The verification asserts that two calls with different categories produce two analyses.
+
 ## v1.0.0
 
 First stable release.
