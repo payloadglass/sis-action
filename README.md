@@ -44,7 +44,8 @@ Pin the action itself to a full commit SHA if your policy requires it.
 | `fail-on` | `none` | `none`, `suspicious`, `anomalous` or `malicious`. A tripped gate exits 1. |
 | `fail-on-axis` | `none` | `none` or `ingest-unsafe`: the AI-ingestion axis gate, orthogonal to `fail-on`. |
 | `upload-sarif` | `true` | Upload SARIF to code scanning. Degrades gracefully without `security-events: write`. |
-| `upload-json` | `true` | Upload the JSON report as the `sis-report` artifact. |
+| `upload-json` | `true` | Upload the JSON report as an artifact. |
+| `artifact-name` | `sis-report` | Artifact name. Names must be unique within a workflow run: set one per call or matrix leg. |
 | `sarif-category` | `sis-scan` | Code-scanning category (SARIF `automationDetails`). |
 | `checksum-policy` | `enforce` | `enforce` aborts with exit 4 on a checksum or attestation failure; `warn` continues. |
 | `verify-attestation` | `false` | Verify Sigstore build provenance of the archive. |
@@ -58,7 +59,7 @@ Pin the action itself to a full commit SHA if your policy requires it.
 | output | notes |
 |---|---|
 | `verdict` | `clean`, `suspicious`, `anomalous`, `malicious` or `unknown`. For a directory, the worst verdict across files. |
-| `exit-code` | The sis exit code (table below). |
+| `exit-code` | The sis exit code (table below); `4` when setup failed. |
 | `findings-count` | Number of findings (batch total for a directory). |
 | `sarif-path`, `json-path` | On-runner paths of the emitted reports. |
 | `sis-version` | The release tag used. |

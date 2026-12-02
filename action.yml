@@ -51,6 +51,10 @@ inputs:
     description: "Upload the authoritative SIS JSON report as a build artifact."
     required: false
     default: "true"
+  artifact-name:
+    description: "Name of the JSON report artifact. Artifact names must be unique within a workflow run: set a distinct name per call or matrix leg."
+    required: false
+    default: "sis-report"
   sarif-category:
     description: "Category for the code-scanning upload (maps to SARIF automationDetails)."
     required: false
@@ -93,7 +97,7 @@ outputs:
     value: ${{ steps.scan.outputs.verdict }}
   exit-code:
     description: "SIS exit code: 0 clean, 1 gate tripped, 2 usage error, 3 scanner failure, 4 action setup or unreadable input, 5 answered but incomplete, 6 cannot tell (0.73+). See the README table."
-    value: ${{ steps.scan.outputs.exit_code }}
+    value: ${{ steps.scan.outputs.exit_code || steps.install.outputs.setup_exit }}
   findings-count:
     description: "Number of findings in the report."
     value: ${{ steps.scan.outputs.findings_count }}
@@ -143,6 +147,8 @@ runs:
         ATTEST_IDENTITY: ${{ inputs.attestation-identity-regexp }}
       run: |
         set -euo pipefail
+        # A setup failure is reported through the exit-code output as well as the step status.
+        trap 'rc=$?; if [ "${rc}" -ne 0 ]; then echo "setup_exit=${rc}" >> "$GITHUB_OUTPUT"; fi' EXIT
         asset="sis-${VERSION}-${TARGET}.tar.gz"
         base="https://github.com/${MIRROR}/releases/download/${VERSION}"
         echo "Fetching ${asset} from ${MIRROR}@${VERSION}"
@@ -292,7 +298,7 @@ runs:
       if: ${{ inputs.upload-json == 'true' && steps.scan.outputs.json_path != '' }}
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
       with:
-        name: sis-report
+        name: ${{ inputs.artifact-name }}
         path: ${{ steps.scan.outputs.json_path }}
         if-no-files-found: warn
 
